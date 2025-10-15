@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wake Lock Test</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 50px;
+      background: #f4f4f4;
+    }
+    button {
+      padding: 12px 25px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔋 Screen Wake Lock Test</h1>
+  <p>Эта страница не позволит экрану выключиться (на Android Chrome).</p>
+  <button id="activate">Активировать Wake Lock</button>
+  <div id="status">Статус: ожидание...</div>
+
+  <script>
+    let wakeLock = null;
+
+    async function requestWakeLock() {
+      try {
+        wakeLock = await navigator.wakeLock.request('screen');
+        document.getElementById('status').textContent = '✅ Активирован — экран не выключится';
+        console.log('✅ Wake Lock активирован — экран не заблокируется.');
+
+        wakeLock.addEventListener('release', () => {
+          document.getElementById('status').textContent = '⚠️ Снято — экран может выключиться';
+          console.log('⚠️ Wake Lock снят (экран снова может погаснуть)');
+        });
+      } catch (err) {
+        document.getElementById('status').textContent = `❌ Ошибка: ${err.message}`;
+        console.error(`❌ Ошибка при активации Wake Lock: ${err.name}, ${err.message}`);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (wakeLock !== null && document.visibilityState === 'visible') {
+        requestWakeLock();
+      }
+    });
+
+    document.getElementById('activate').addEventListener('click', () => {
+      if ('wakeLock' in navigator) {
+        requestWakeLock();
+      } else {
+        document.getElementById('status').textContent =
+          '⚠️ Wake Lock API не поддерживается в этом браузере';
+      }
+    });
+  </script>
+</body>
+</html>
